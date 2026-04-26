@@ -10,6 +10,7 @@ export class JobController {
       Body: {
         case_name: string;
         duration_minutes: number;
+        city?: string;
         location_type: string;
       };
     }>,

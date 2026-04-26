@@ -1,6 +1,8 @@
 import { FastifyInstance } from 'fastify';
 import { JobController } from '../controllers/job.controller';
 import { JobService } from '../services/job.service';
+import { AssignmentService } from '../services/assignment.service';
+import { AssignmentController } from '../controllers/assignment.controller';
 
 export default async function jobRoutes(fastify: FastifyInstance) {
   const jobService = new JobService(fastify.prisma);
@@ -15,6 +17,7 @@ export default async function jobRoutes(fastify: FastifyInstance) {
         properties: {
           case_name: { type: 'string', minLength: 3 },
           duration_minutes: { type: 'integer', minimum: 1 },
+          city: { type: 'string' },
           location_type: { type: 'string', enum: ['PHYSICAL', 'REMOTE'] }
         }
       }
@@ -50,4 +53,21 @@ export default async function jobRoutes(fastify: FastifyInstance) {
       }
     }
   }, jobController.updateStatus.bind(jobController));
+
+  // Assignment Routes
+  const assignmentService = new AssignmentService(fastify.prisma);
+  const assignmentController = new AssignmentController(assignmentService);
+
+  fastify.post('/jobs/:id/assign-reporter', assignmentController.assignReporter.bind(assignmentController));
+  fastify.post('/jobs/:id/assign-editor', {
+    schema: {
+      body: {
+        type: 'object',
+        required: ['editor_id'],
+        properties: {
+          editor_id: { type: 'string' }
+        }
+      }
+    }
+  }, assignmentController.assignEditor.bind(assignmentController));
 }

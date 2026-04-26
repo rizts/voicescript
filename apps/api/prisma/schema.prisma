@@ -14,6 +14,7 @@ model Job {
   id               String       @id @default(uuid())
   case_name        String
   duration_minutes Int
+  city             String?      // Required for PHYSICAL matching
   location_type    String       // PHYSICAL, REMOTE
   status           String       @default("NEW") // NEW, ASSIGNED, TRANSCRIBED, REVIEWED, COMPLETED
   transcript       String?

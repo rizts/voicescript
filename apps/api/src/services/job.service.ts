@@ -10,6 +10,7 @@ export class JobService {
   async createJob(data: {
     case_name: string;
     duration_minutes: number;
+    city?: string;
     location_type: string;
   }) {
     return this.prisma.job.create({
