@@ -19,7 +19,12 @@ fastify.register(prismaPlugin);
 
 // Register Routes
 import jobRoutes from './routes/job.routes';
+import reporterRoutes from './routes/reporter.routes';
+import editorRoutes from './routes/editor.routes';
+
 fastify.register(jobRoutes, { prefix: '/api' });
+fastify.register(reporterRoutes, { prefix: '/api' });
+fastify.register(editorRoutes, { prefix: '/api' });
 
 // Global Error Handler
 fastify.setErrorHandler((error, request, reply) => {
