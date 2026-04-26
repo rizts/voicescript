@@ -1,0 +1,57 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Job {
+  id               String       @id @default(uuid())
+  case_name        String
+  duration_minutes Int
+  location_type    String       // PHYSICAL, REMOTE
+  status           String       @default("NEW") // NEW, ASSIGNED, TRANSCRIBED, REVIEWED, COMPLETED
+  transcript       String?
+  summary          String?
+  created_at       DateTime     @default(now())
+  updated_at       DateTime     @updatedAt
+  assignments      JobAssignment[]
+}
+
+model Reporter {
+  id              String          @id @default(uuid())
+  name            String
+  city            String
+  is_available    Boolean         @default(true)
+  rate_per_minute Float           @default(2000)
+  assignments     JobAssignment[]
+}
+
+model Editor {
+  id          String          @id @default(uuid())
+  name        String
+  fee_per_job Float           @default(50000)
+  assignments JobAssignment[]
+}
+
+model JobAssignment {
+  id              String    @id @default(uuid())
+  job_id          String
+  reporter_id     String
+  editor_id       String?
+  assigned_at     DateTime  @default(now())
+  reporter_payout Float?
+  editor_payout   Float?
+  assignment_note String?
+
+  job      Job      @relation(fields: [job_id], references: [id])
+  reporter Reporter @relation(fields: [reporter_id], references: [id])
+  editor   Editor?  @relation(fields: [editor_id], references: [id])
+
+  @@unique([job_id])
+}

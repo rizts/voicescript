@@ -7,3 +7,6 @@ build
 *.db
 *.db-journal
 .DS_Store
+AGENTS.md
+PROMPT.md
+TECHSTACK.md
