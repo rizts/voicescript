@@ -17,6 +17,10 @@ fastify.register(cors, {
 fastify.register(sensible);
 fastify.register(prismaPlugin);
 
+// Register Routes
+import jobRoutes from './routes/job.routes';
+fastify.register(jobRoutes, { prefix: '/api' });
+
 // Global Error Handler
 fastify.setErrorHandler((error, request, reply) => {
   fastify.log.error(error);

@@ -1,0 +1,24 @@
+export const JOB_STATUS = {
+  NEW: 'NEW',
+  ASSIGNED: 'ASSIGNED',
+  TRANSCRIBED: 'TRANSCRIBED',
+  REVIEWED: 'REVIEWED',
+  COMPLETED: 'COMPLETED'
+} as const;
+
+export type JobStatus = typeof JOB_STATUS[keyof typeof JOB_STATUS];
+
+export const LOCATION_TYPE = {
+  PHYSICAL: 'PHYSICAL',
+  REMOTE: 'REMOTE'
+} as const;
+
+export type LocationType = typeof LOCATION_TYPE[keyof typeof LOCATION_TYPE];
+
+export const VALID_TRANSITIONS: Record<JobStatus, JobStatus[]> = {
+  [JOB_STATUS.NEW]: [JOB_STATUS.ASSIGNED],
+  [JOB_STATUS.ASSIGNED]: [JOB_STATUS.TRANSCRIBED],
+  [JOB_STATUS.TRANSCRIBED]: [JOB_STATUS.REVIEWED],
+  [JOB_STATUS.REVIEWED]: [JOB_STATUS.COMPLETED],
+  [JOB_STATUS.COMPLETED]: []
+};
