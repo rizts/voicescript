@@ -1,0 +1,9 @@
+node_modules
+dist
+.git
+.env
+npm-debug.log
+apps/web/node_modules
+apps/api/node_modules
+apps/web/.next
+apps/api/dist

@@ -6,23 +6,37 @@ VoiceScript is a full-stack monorepo application for managing court reporting wo
 
 - **Backend**: Fastify (TypeScript)
 - **Frontend**: Next.js 14 (App Router, Tailwind CSS, Lucide React)
-- **Database**: SQLite with Prisma ORM
+- **Database**: PostgreSQL (Prisma ORM)
+- **Deployment**: Docker & Docker Compose
 - **AI Integration**: Mock AI processing (ready for Whisper/LLM integration)
 
 ## Features
 
-- **Smart Assignment**: Automatically matches reporters to jobs based on location (Physical/Remote) and availability.
-- **Workflow State Machine**: Robust job status transitions (NEW → ASSIGNED → TRANSCRIBED → REVIEWED → COMPLETED).
-- **AI Transcription**: Mock processing that generates realistic court transcripts and summaries.
-- **Payment Engine**: Automatic payout calculation for reporters and editors upon job completion.
-- **Modern Dashboard**: Premium UI with glassmorphism, responsive layouts, and real-time status tracking.
+- **Smart Assignment**: Secara otomatis mencocokkan reporter dengan pekerjaan berdasarkan lokasi (Fisik/Remote) dan ketersediaan.
+- **Workflow State Machine**: Transisi status pekerjaan yang aman (NEW → ASSIGNED → TRANSCRIBED → REVIEWED → COMPLETED).
+- **AI Transcription**: Pemrosesan mock yang menghasilkan transkrip dan ringkasan sidang yang realistis.
+- **Payment Engine**: Kalkulasi pembayaran otomatis untuk reporter dan editor setelah pekerjaan selesai.
+- **Modern Dashboard**: UI premium dengan efek glassmorphism, tata letak responsif, dan pelacakan status waktu nyata.
 
-## Getting Started
+## Docker Setup (Recommended)
+
+Proyek ini sepenuhnya mendukung Docker Compose untuk kemudahan instalasi.
+
+1.  **Persyaratan**: Docker dan Docker Compose.
+2.  **Jalankan Aplikasi**:
+    ```bash
+    docker compose up --build
+    ```
+3.  **Akses**:
+    - **Dashboard**: [http://localhost:4010](http://localhost:4010)
+    - **API**: [http://localhost:3010/api](http://localhost:3010/api)
+
+## Local Development (Tanpa Docker)
 
 ### Prerequisites
 
 - Node.js 18+
-- npm or yarn
+- PostgreSQL (Database layer sekarang menggunakan Postgres)
 
 ### Installation
 
@@ -31,15 +45,10 @@ VoiceScript is a full-stack monorepo application for managing court reporting wo
    ```bash
    npm install
    ```
-3. Set up the database:
-   ```bash
-   cd apps/api
-   npx prisma migrate dev --name init
-   npx prisma db seed
-   ```
-4. Configure environment variables:
-   - Create `apps/api/.env` with `DATABASE_URL="file:./dev.db"` and `AI_MOCK_MODE=true`.
-   - Create `apps/web/.env.local` with `NEXT_PUBLIC_API_URL=http://localhost:3001/api`.
+3. Configure environment variables:
+   - Buat `.env` di root untuk Docker.
+   - Buat `apps/api/.env` dengan `PORT=3010` dan `DATABASE_URL` mengarah ke Postgres Anda.
+   - Buat `apps/web/.env.local` dengan `NEXT_PUBLIC_API_URL=http://localhost:3010/api`.
 
 ### Running the Application
 
@@ -57,7 +66,7 @@ cd apps/web
 npm run dev
 ```
 
-The dashboard will be available at `http://localhost:3000`.
+Dashboard akan tersedia di `http://localhost:4010` (atau port berikutnya jika bentrok).
 
 ## API Reference
 
