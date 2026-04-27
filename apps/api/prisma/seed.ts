@@ -3,90 +3,96 @@ import { PrismaClient } from '@prisma/client';
 const prisma = new PrismaClient();
 
 async function main() {
-  // Seed Reporters
-  const reporter1 = await prisma.reporter.upsert({
-    where: { id: 'rep-1' },
-    update: {},
-    create: {
-      id: 'rep-1',
-      name: 'Budi Santoso',
-      city: 'Jakarta',
-      rate_per_minute: 2000,
-    },
-  });
+  // --- 1. SEED REPORTERS ---
+  const reporters = [
+    { id: 'rep-1', name: 'Budi Santoso', city: 'Jakarta', rate_per_minute: 2000, is_available: true },
+    { id: 'rep-2', name: 'Siti Aminah', city: 'Surabaya', rate_per_minute: 2500, is_available: true },
+    { id: 'rep-3', name: 'Andi Wijaya', city: 'Bandung', rate_per_minute: 1800, is_available: false },
+    { id: 'rep-4', name: 'Dewi Sartika', city: 'Jakarta', rate_per_minute: 2200, is_available: true },
+    { id: 'rep-5', name: 'Eko Prasetyo', city: 'Medan', rate_per_minute: 1500, is_available: true },
+  ];
 
-  const reporter2 = await prisma.reporter.upsert({
-    where: { id: 'rep-2' },
-    update: {},
-    create: {
-      id: 'rep-2',
-      name: 'Siti Aminah',
-      city: 'Surabaya',
-      rate_per_minute: 2500,
-    },
-  });
+  console.log('Seeding reporters...');
+  for (const r of reporters) {
+    await prisma.reporter.upsert({
+      where: { id: r.id },
+      update: r,
+      create: r,
+    });
+  }
 
-  const reporter3 = await prisma.reporter.upsert({
-    where: { id: 'rep-3' },
-    update: {},
-    create: {
-      id: 'rep-3',
-      name: 'Andi Wijaya',
-      city: 'Bandung',
-      rate_per_minute: 1800,
-      is_available: false,
-    },
-  });
+  // --- 2. SEED EDITORS ---
+  const editors = [
+    { id: 'ed-1', name: 'Dewi Lestari', fee_per_job: 50000 },
+    { id: 'ed-2', name: 'Bambang Pamungkas', fee_per_job: 60000 },
+    { id: 'ed-3', name: 'Sari Indah', fee_per_job: 45000 },
+  ];
 
-  // Seed Editors
-  const editor1 = await prisma.editor.upsert({
-    where: { id: 'ed-1' },
-    update: {},
-    create: {
-      id: 'ed-1',
-      name: 'Dewi Lestari',
-      fee_per_job: 50000,
-    },
-  });
+  console.log('Seeding editors...');
+  for (const e of editors) {
+    await prisma.editor.upsert({
+      where: { id: e.id },
+      update: e,
+      create: e,
+    });
+  }
 
-  const editor2 = await prisma.editor.upsert({
-    where: { id: 'ed-2' },
-    update: {},
-    create: {
-      id: 'ed-2',
-      name: 'Bambang Pamungkas',
-      fee_per_job: 60000,
-    },
-  });
-
-  // Seed Jobs
-  const job1 = await prisma.job.upsert({
-    where: { id: 'job-1' },
-    update: {},
-    create: {
+  // --- 3. SEED SAMPLE JOBS ---
+  const jobs = [
+    {
       id: 'job-1',
-      case_name: 'Smith v Jones',
+      case_name: 'Smith v Jones (Lahan)',
       duration_minutes: 60,
       location_type: 'PHYSICAL',
+      city: 'Jakarta',
       status: 'NEW',
     },
-  });
-
-  const job2 = await prisma.job.upsert({
-    where: { id: 'job-2' },
-    update: {},
-    create: {
+    {
       id: 'job-2',
-      case_name: 'Dunkin v Starbucks',
+      case_name: 'Perdata: Dunkin v Starbucks',
       duration_minutes: 45,
       location_type: 'REMOTE',
       status: 'ASSIGNED',
-      assignments: {
-        create: {
-          reporter_id: reporter1.id,
-          assignment_note: 'remote_assignment',
-        },
-      },
+    },
+    {
+      id: 'job-3',
+      case_name: 'Pidana: Tipikor No. 12',
+      duration_minutes: 120,
+      location_type: 'PHYSICAL',
+      city: 'Surabaya',
+      status: 'COMPLETED',
+      transcript: 'TRANSCRIPT MOCK - Case Tipikor...',
+      summary: 'Terdakwa terbukti bersalah dalam kasus penyalahgunaan dana.',
+    },
+  ];
+
+  console.log('Seeding initial jobs...');
+  for (const j of jobs) {
+    const { id, ...data } = j;
+    await prisma.job.upsert({
+      where: { id },
+      update: data,
+      create: j,
+    });
+  }
+
+  // Special case: link job-2 and job-3 assignments
+  await prisma.jobAssignment.upsert({
+    where: { job_id: 'job-2' },
+    update: { reporter_id: 'rep-1' },
+    create: { job_id: 'job-2', reporter_id: 'rep-1', assignment_note: 'remote_assignment' },
+  });
+
+  await prisma.jobAssignment.upsert({
+    where: { job_id: 'job-3' },
+    update: { reporter_id: 'rep-2', editor_id: 'ed-2', reporter_payout: 300000, editor_payout: 60000 },
+    create: { 
+      job_id: 'job-3', 
+      reporter_id: 'rep-2', 
+      editor_id: 'ed-2', 
+      reporter_payout: 300000, 
+      editor_payout: 60000,
+      assignment_note: 'same_city' 
     },
   });
 
