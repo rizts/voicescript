@@ -5,6 +5,8 @@ import { AssignmentService } from '../services/assignment.service';
 import { AssignmentController } from '../controllers/assignment.controller';
 import { PaymentService } from '../services/payment.service';
 import { PaymentController } from '../controllers/payment.controller';
+import { AIService } from '../services/ai.service';
+import { AIController } from '../controllers/ai.controller';
 
 export default async function jobRoutes(fastify: FastifyInstance) {
   const jobService = new JobService(fastify.prisma);
@@ -78,4 +80,11 @@ export default async function jobRoutes(fastify: FastifyInstance) {
   const paymentController = new PaymentController(paymentService);
 
   fastify.get('/jobs/:id/payment', paymentController.getPayment.bind(paymentController));
+
+  // AI Routes
+  const aiService = new AIService(fastify.prisma);
+  const aiController = new AIController(aiService);
+
+  fastify.post('/jobs/:id/transcribe', aiController.transcribe.bind(aiController));
+  fastify.post('/jobs/:id/summarize', aiController.summarize.bind(aiController));
 }
