@@ -27,7 +27,12 @@ Proyek ini sepenuhnya mendukung Docker Compose untuk kemudahan instalasi.
     ```bash
     docker compose up --build
     ```
-3.  **Akses**:
+3.  **Inisialisasi Data (Seeder)**:
+    Buka terminal baru di root directory dan jalankan:
+    ```bash
+    npm run seed
+    ```
+4.  **Akses**:
     - **Dashboard**: [http://localhost:4010](http://localhost:4010)
     - **API**: [http://localhost:3010/api](http://localhost:3010/api)
 
