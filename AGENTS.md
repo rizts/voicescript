@@ -31,13 +31,13 @@ Total Steps: **10**
 **Goal:** Initialize monorepo with all dependencies installed and TypeScript configured.
 
 ### Tasks
-- [ ] Create root `package.json` with workspaces: `apps/api`, `apps/web`
-- [ ] Scaffold `apps/api`: Fastify + TypeScript + Prisma
-- [ ] Scaffold `apps/web`: Next.js 14 (App Router) + TypeScript + TailwindCSS
-- [ ] Configure `tsconfig.json` for both apps
-- [ ] Create root `.env.example`
-- [ ] Create `.gitignore`
-- [ ] Verify: `npm install` runs without errors in root
+- [x] Create root `package.json` with workspaces: `apps/api`, `apps/web`
+- [x] Scaffold `apps/api`: Fastify + TypeScript + Prisma
+- [x] Scaffold `apps/web`: Next.js 14 (App Router) + TypeScript + TailwindCSS
+- [x] Configure `tsconfig.json` for both apps
+- [x] Create root `.env.example`
+- [x] Create `.gitignore`
+- [x] Verify: `npm install` runs without errors in root
 
 ### Expected File Tree After Step 1
 ```
@@ -69,17 +69,17 @@ Total Steps: **10**
 **Goal:** Define all Prisma models, run migration, and seed with sample data.
 
 ### Tasks
-- [ ] Write `apps/api/prisma/schema.prisma` with models:
+- [x] Write `apps/api/prisma/schema.prisma` with models:
   - `Job` (id, case_name, duration_minutes, location_type, status, transcript, summary, created_at, updated_at)
   - `Reporter` (id, name, city, is_available, rate_per_minute)
   - `Editor` (id, name, fee_per_job)
   - `JobAssignment` (id, job_id, reporter_id, editor_id nullable, assigned_at, reporter_payout, editor_payout nullable, assignment_note)
-- [ ] Run `prisma migrate dev --name init`
-- [ ] Write `apps/api/prisma/seed.ts`:
+- [x] Run `prisma migrate dev --name init`
+- [x] Write `apps/api/prisma/seed.ts`:
   - 3 reporters (different cities, different rates)
   - 2 editors
   - 2 sample jobs (one NEW, one ASSIGNED)
-- [ ] Add `prisma db seed` script to `package.json`
+- [x] Add `prisma db seed` script to `package.json`
 
 ### Enum Values
 ```prisma
@@ -109,15 +109,15 @@ enum LocationType {
 **Goal:** Running Fastify server with plugins, error handling, and health check.
 
 ### Tasks
-- [ ] Set up `apps/api/src/index.ts` — Fastify instance + start
-- [ ] Register plugins:
+- [x] Set up `apps/api/src/index.ts` — Fastify instance + start
+- [x] Register plugins:
   - `@fastify/cors` — allow all origins (dev)
   - `@fastify/sensible` — httpErrors helper
   - Custom `prisma.plugin.ts` — attach Prisma to `fastify.prisma`
-- [ ] Create global error handler — always return standard error envelope
-- [ ] Create `GET /api/health` route → `{ status: "ok", timestamp }` 
-- [ ] Create auth middleware placeholder (`requireAuth` — passthrough for now)
-- [ ] Setup folder structure: `routes/`, `controllers/`, `services/`, `middleware/`, `plugins/`
+- [x] Create global error handler — always return standard error envelope
+- [x] Create `GET /api/health` route → `{ status: "ok", timestamp }` 
+- [x] Create auth middleware placeholder (`requireAuth` — passthrough for now)
+- [x] Setup folder structure: `routes/`, `controllers/`, `services/`, `middleware/`, `plugins/`
 
 ### Test Checklist
 - `npm run dev` starts server on port 3001
@@ -132,14 +132,14 @@ enum LocationType {
 **Goal:** Full CRUD for jobs + status transition endpoint.
 
 ### Tasks
-- [ ] `POST /api/jobs` — create job (status defaults to NEW)
-- [ ] `GET /api/jobs` — list with filters: `?status=&page=1&limit=20`
-- [ ] `GET /api/jobs/:id` — detail with assignment info
-- [ ] `PATCH /api/jobs/:id/status` — update status with validation:
+- [x] `POST /api/jobs` — create job (status defaults to NEW)
+- [x] `GET /api/jobs` — list with filters: `?status=&page=1&limit=20`
+- [x] `GET /api/jobs/:id` — detail with assignment info
+- [x] `PATCH /api/jobs/:id/status` — update status with validation:
   - Only allow valid transitions (see flow in CLAUDE.md)
   - Return 422 if transition is invalid
-- [ ] Validate request bodies with JSON Schema (Fastify built-in)
-- [ ] Implement `JobService` with methods:
+- [x] Validate request bodies with JSON Schema (Fastify built-in)
+- [x] Implement `JobService` with methods:
   - `createJob(data)`
   - `listJobs(filters)`
   - `getJob(id)`
@@ -173,16 +173,16 @@ update status:
 ### Tasks
 
 #### Reporters
-- [ ] `POST /api/reporters` — create reporter
-- [ ] `GET /api/reporters` — list (filter: `?available=true&city=`)
-- [ ] `GET /api/reporters/:id` — detail
-- [ ] `PATCH /api/reporters/:id` — update (name, city, is_available, rate_per_minute)
+- [x] `POST /api/reporters` — create reporter
+- [x] `GET /api/reporters` — list (filter: `?available=true&city=`)
+- [x] `GET /api/reporters/:id` — detail
+- [x] `PATCH /api/reporters/:id` — update (name, city, is_available, rate_per_minute)
 
 #### Editors
-- [ ] `POST /api/editors` — create editor
-- [ ] `GET /api/editors` — list all
-- [ ] `GET /api/editors/:id` — detail
-- [ ] `PATCH /api/editors/:id` — update (name, fee_per_job)
+- [x] `POST /api/editors` — create editor
+- [x] `GET /api/editors` — list all
+- [x] `GET /api/editors/:id` — detail
+- [x] `PATCH /api/editors/:id` — update (name, fee_per_job)
 
 ### Test Checklist
 - Create reporter with custom rate → saved correctly
@@ -198,17 +198,17 @@ update status:
 **Goal:** Smart reporter assignment with city matching + editor assignment.
 
 ### Tasks
-- [ ] `POST /api/jobs/:id/assign-reporter`
+- [x] `POST /api/jobs/:id/assign-reporter`
   - Implement tiered matching (see CLAUDE.md)
   - Create `JobAssignment` record
   - Auto-transition: `NEW → ASSIGNED`
   - Return `assignment_note` in response
-- [ ] `POST /api/jobs/:id/assign-editor`
+- [x] `POST /api/jobs/:id/assign-editor`
   - Only allowed if status = `TRANSCRIBED`
   - Update `JobAssignment.editor_id`
   - Return 422 if job not in correct status
-- [ ] Block re-assignment if already assigned (return `409`)
-- [ ] Implement `AssignmentService`:
+- [x] Block re-assignment if already assigned (return `409`)
+- [x] Implement `AssignmentService`:
   - `assignReporter(jobId)`
   - `assignEditor(jobId, editorId)`
   - `findBestReporter(job)` — matching logic
@@ -227,13 +227,13 @@ update status:
 **Goal:** Calculate and display payment for completed jobs.
 
 ### Tasks
-- [ ] `GET /api/jobs/:id/payment` — return payment breakdown
-- [ ] Calculate on-the-fly if status = `COMPLETED`, preview if not
-- [ ] When job transitions to `COMPLETED`:
+- [x] `GET /api/jobs/:id/payment` — return payment breakdown
+- [x] Calculate on-the-fly if status = `COMPLETED`, preview if not
+- [x] When job transitions to `COMPLETED`:
   - Auto-calculate `reporter_payout = duration_minutes × rate_per_minute`
   - Auto-calculate `editor_payout = fee_per_job` (if editor assigned)
   - Save both to `JobAssignment`
-- [ ] Implement `PaymentService`:
+- [x] Implement `PaymentService`:
   - `calculatePayment(jobId)` → returns breakdown object
   - `finalizePayment(jobId)` → persists to DB
 
@@ -272,19 +272,19 @@ update status:
 **Goal:** Mock AI transcription + LLM summarization endpoints.
 
 ### Tasks
-- [ ] `POST /api/jobs/:id/transcribe`
+- [x] `POST /api/jobs/:id/transcribe`
   - If `AI_MOCK_MODE=true` → return fake transcript after 1s delay
   - If `AI_MOCK_MODE=false` → call real Whisper/Deepgram API
   - Save transcript to `Job.transcript`
   - Auto-transition: `ASSIGNED → TRANSCRIBED`
-- [ ] `POST /api/jobs/:id/summarize`
+- [x] `POST /api/jobs/:id/summarize`
   - If `AI_MOCK_MODE=true` → return fake LLM summary
   - If `AI_MOCK_MODE=false` → call real OpenAI/Anthropic API
   - Save summary to `Job.summary`
-- [ ] Implement `AIService`:
+- [x] Implement `AIService`:
   - `transcribeJob(jobId)` — abstract over mock/real
   - `summarizeTranscript(jobId)` — abstract over mock/real
-- [ ] Mock responses must be realistic (proper court reporting language)
+- [x] Mock responses must be realistic (proper court reporting language)
 
 ### Mock Transcript Example
 ```
@@ -317,25 +317,25 @@ A: Yes, I was present...
 ### Tasks
 
 #### Pages / Routes
-- [ ] `/` — redirect to `/dashboard`
-- [ ] `/dashboard` — main job list view
-- [ ] `/dashboard/jobs/new` — create job form
-- [ ] `/dashboard/jobs/[id]` — job detail page
+- [x] `/` — redirect to `/dashboard`
+- [x] `/dashboard` — main job list view
+- [x] `/dashboard/jobs/new` — create job form
+- [x] `/dashboard/jobs/[id]` — job detail page
 
 #### Components
-- [ ] `JobTable` — list jobs with status badge, reporter, editor columns
-- [ ] `StatusBadge` — color-coded by status
-- [ ] `JobDetailCard` — full job info + assignment info
-- [ ] `AssignReporterButton` — trigger assignment, show result note
-- [ ] `AssignEditorForm` — dropdown select from available editors
-- [ ] `PaymentSummary` — display payment breakdown
-- [ ] `TranscribeButton` — trigger mock AI transcription
-- [ ] `SummarizeButton` — trigger mock AI summarization
+- [x] `JobTable` — list jobs with status badge, reporter, editor columns
+- [x] `StatusBadge` — color-coded by status
+- [x] `JobDetailCard` — full job info + assignment info
+- [x] `AssignReporterButton` — trigger assignment, show result note
+- [x] `AssignEditorForm` — dropdown select from available editors
+- [x] `PaymentSummary` — display payment breakdown
+- [x] `TranscribeButton` — trigger mock AI transcription
+- [x] `SummarizeButton` — trigger mock AI summarization
 
 #### API Client
-- [ ] Create `apps/web/src/lib/api.ts` — typed fetch wrapper
-- [ ] Export typed functions: `getJobs()`, `createJob()`, `assignReporter()`, etc.
-- [ ] Handle errors gracefully — show toast/alert on failure
+- [x] Create `apps/web/src/lib/api.ts` — typed fetch wrapper
+- [x] Export typed functions: `getJobs()`, `createJob()`, `assignReporter()`, etc.
+- [x] Handle errors gracefully — show toast/alert on failure
 
 ### Test Checklist
 - Dashboard loads and shows all jobs from API
@@ -354,16 +354,16 @@ A: Yes, I was present...
 **Goal:** Final wiring, edge cases, and end-to-end test of the full workflow.
 
 ### Tasks
-- [ ] Add loading states to all async UI actions
-- [ ] Add empty states (no jobs, no reporters)
-- [ ] Ensure all 422/409/404 errors show human-readable messages in UI
-- [ ] Add `README.md` with:
+- [x] Add loading states to all async UI actions
+- [x] Add empty states (no jobs, no reporters)
+- [x] Ensure all 422/409/404 errors show human-readable messages in UI
+- [x] Add `README.md` with:
   - Project overview
   - Setup instructions
   - API endpoint reference
   - How to run in dev mode
-- [ ] Run full end-to-end workflow test (see below)
-- [ ] Fix any TypeScript errors: `tsc --noEmit` must pass in both apps
+- [x] Run full end-to-end workflow test (see below)
+- [x] Fix any TypeScript errors: `tsc --noEmit` must pass in both apps
 
 ### End-to-End Workflow Test
 ```
