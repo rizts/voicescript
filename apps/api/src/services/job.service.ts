@@ -1,8 +1,13 @@
 import { PrismaClient } from '@prisma/client';
 import { JOB_STATUS, JobStatus, VALID_TRANSITIONS } from '../types/job';
+import { PaymentService } from './payment.service';
 
 export class JobService {
-  constructor(private prisma: PrismaClient) {}
+  private paymentService: PaymentService;
+
+  constructor(private prisma: PrismaClient) {
+    this.paymentService = new PaymentService(prisma);
+  }
 
   /**
    * Create a new job
@@ -98,9 +103,16 @@ export class JobService {
       throw new Error('INVALID_STATUS_TRANSITION');
     }
 
-    return this.prisma.job.update({
+    const updatedJob = await this.prisma.job.update({
       where: { id },
       data: { status: newStatus }
     });
+
+    // Auto-calculate and finalize payment when COMPLETED
+    if (newStatus === JOB_STATUS.COMPLETED) {
+      await this.paymentService.finalizePayment(id);
+    }
+
+    return updatedJob;
   }
 }

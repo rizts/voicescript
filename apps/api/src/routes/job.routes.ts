@@ -3,6 +3,8 @@ import { JobController } from '../controllers/job.controller';
 import { JobService } from '../services/job.service';
 import { AssignmentService } from '../services/assignment.service';
 import { AssignmentController } from '../controllers/assignment.controller';
+import { PaymentService } from '../services/payment.service';
+import { PaymentController } from '../controllers/payment.controller';
 
 export default async function jobRoutes(fastify: FastifyInstance) {
   const jobService = new JobService(fastify.prisma);
@@ -70,4 +72,10 @@ export default async function jobRoutes(fastify: FastifyInstance) {
       }
     }
   }, assignmentController.assignEditor.bind(assignmentController));
+
+  // Payment Routes
+  const paymentService = new PaymentService(fastify.prisma);
+  const paymentController = new PaymentController(paymentService);
+
+  fastify.get('/jobs/:id/payment', paymentController.getPayment.bind(paymentController));
 }
