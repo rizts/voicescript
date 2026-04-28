@@ -9,6 +9,10 @@ RUN npm run build -w api
 
 FROM node:20-slim AS runner
 WORKDIR /app
+
+# Install OpenSSL 1.1.x or 3.x dependencies
+RUN apt-get update -y && apt-get install -y openssl ca-certificates && rm -rf /var/lib/apt/lists/*
+
 COPY --from=builder /app/package*.json ./
 COPY --from=builder /app/apps/api/package*.json ./apps/api/
 # In monorepo, some dev deps are needed for build-time/seed-time tasks like tsx/ts-node
