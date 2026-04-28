@@ -12,36 +12,36 @@ VoiceScript is a full-stack monorepo application for managing court reporting wo
 
 ## Features
 
-- **Smart Assignment**: Secara otomatis mencocokkan reporter dengan pekerjaan berdasarkan lokasi (Fisik/Remote) dan ketersediaan.
-- **Workflow State Machine**: Transisi status pekerjaan yang aman (NEW → ASSIGNED → TRANSCRIBED → REVIEWED → COMPLETED).
-- **AI Transcription**: Pemrosesan mock yang menghasilkan transkrip dan ringkasan sidang yang realistis.
-- **Payment Engine**: Kalkulasi pembayaran otomatis untuk reporter dan editor setelah pekerjaan selesai.
-- **Modern Dashboard**: UI premium dengan efek glassmorphism, tata letak responsif, dan pelacakan status waktu nyata.
+- **Smart Assignment**: Automatically matches reporters to jobs based on location (Physical/Remote) and availability.
+- **Workflow State Machine**: Robust and secure job status transitions (NEW → ASSIGNED → TRANSCRIBED → REVIEWED → COMPLETED).
+- **AI Transcription**: Mock processing that generates realistic court transcripts and summaries.
+- **Payment Engine**: Automatic payout calculation for reporters and editors upon job completion.
+- **Modern Dashboard**: Premium UI with glassmorphism effects, responsive layouts, and real-time status tracking.
 
 ## Docker Setup (Recommended)
 
-Proyek ini sepenuhnya mendukung Docker Compose untuk kemudahan instalasi.
+This project fully supports Docker Compose for an easy and consistent setup.
 
-1.  **Persyaratan**: Docker dan Docker Compose.
-2.  **Jalankan Aplikasi**:
+1.  **Prerequisites**: Docker and Docker Compose.
+2.  **Run the Application**:
     ```bash
     docker compose up --build
     ```
-3.  **Inisialisasi Data (Seeder)**:
-    Buka terminal baru di root directory dan jalankan:
+3.  **Initialize Data (Seeder)**:
+    Open a new terminal in the root directory and run:
     ```bash
     npm run seed
     ```
-4.  **Akses**:
+4.  **Access the services**:
     - **Dashboard**: [http://localhost:4010](http://localhost:4010)
-    - **API**: [http://localhost:3010/api](http://localhost:3010/api)
+    - **API Health**: [http://localhost:3010/api/health](http://localhost:3010/api/health)
 
-## Local Development (Tanpa Docker)
+## Local Development (Without Docker)
 
 ### Prerequisites
 
 - Node.js 18+
-- PostgreSQL (Database layer sekarang menggunakan Postgres)
+- PostgreSQL (The database layer uses Postgres)
 
 ### Installation
 
@@ -51,13 +51,13 @@ Proyek ini sepenuhnya mendukung Docker Compose untuk kemudahan instalasi.
    npm install
    ```
 3. Configure environment variables:
-   - Buat `.env` di root untuk Docker.
-   - Buat `apps/api/.env` dengan `PORT=3010` dan `DATABASE_URL` mengarah ke Postgres Anda.
-   - Buat `apps/web/.env.local` dengan `NEXT_PUBLIC_API_URL=http://localhost:3010/api`.
+   - Create a `.env` file in the root directory (refer to `.env.example`).
+   - Create `apps/api/.env` with `PORT=3010` and your PostgreSQL `DATABASE_URL`.
+   - Create `apps/web/.env.local` with `NEXT_PUBLIC_API_URL=http://localhost:3010/api`.
 
 ### Running the Application
 
-In separate terminals:
+Run the following commands in separate terminals:
 
 **Backend:**
 ```bash
@@ -71,7 +71,7 @@ cd apps/web
 npm run dev
 ```
 
-Dashboard akan tersedia di `http://localhost:4010` (atau port berikutnya jika bentrok).
+The dashboard will be available at `http://localhost:4010` (or the next available port if conflict occurs).
 
 ## API Reference
 
