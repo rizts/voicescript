@@ -1,52 +1,52 @@
 version: '3.8'
 
 services:
-  db:
+  vs_db:
     image: postgres:15-alpine
-    container_name: voicescript-db
+    container_name: vs-db-container
     restart: always
     environment:
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: password
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: voicescript
     ports:
-      - "5432:5432"
+      - "54322:5432" # Changed external port to 54322 to avoid conflict
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres"]
       interval: 5s
       timeout: 5s
       retries: 5
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - vs_postgres_data:/var/lib/postgresql/data
 
-  api:
+  vs_api:
     build:
       context: .
       dockerfile: apps/api/Dockerfile
-    container_name: voicescript-api
+    container_name: vs-api-container
     restart: always
     environment:
-      DATABASE_URL: "postgresql://postgres:password@db:5432/voicescript?schema=public"
-      AI_MOCK_MODE: "true"
-      PORT: "${API_PORT}"
+      DATABASE_URL: "postgresql://postgres:${POSTGRES_PASSWORD}@vs_db:5432/voicescript?schema=public"
+      AI_MOCK_MODE: ${AI_MOCK_MODE}
+      PORT: ${API_PORT}
     ports:
       - "${API_PORT}:${API_PORT}"
     depends_on:
-      db:
+      vs_db:
         condition: service_healthy
 
-  web:
+  vs_web:
     build:
       context: .
       dockerfile: apps/web/Dockerfile
       args:
         NEXT_PUBLIC_API_URL: "${NEXT_PUBLIC_API_URL}"
-    container_name: voicescript-web
+    container_name: vs-web-container
     restart: always
     ports:
       - "${WEB_PORT}:3000"
     depends_on:
-      - api
+      - vs_api
 
 volumes:
-  postgres_data:
+  vs_postgres_data:
