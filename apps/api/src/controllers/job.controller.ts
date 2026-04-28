@@ -42,8 +42,10 @@ export class JobController {
 
     return reply.send({
       success: true,
-      data: result.items,
-      meta: result.meta
+      data: {
+        items: result.items,
+        meta: result.meta
+      }
     });
   }
 
