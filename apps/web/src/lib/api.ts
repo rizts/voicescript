@@ -1,4 +1,4 @@
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3010/api';
 
 export interface Job {
   id: string;
@@ -72,11 +72,6 @@ export const api = {
   getJob: (id: string) => fetcher<Job>(`/jobs/${id}`),
   createJob: (data: Partial<Job>) => fetcher<Job>('/jobs', { method: 'POST', body: JSON.stringify(data) }),
   updateJobStatus: (id: string, status: string) => fetcher<Job>(`/jobs/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status }) }),
-  uploadAudio: (id: string, audio_url: string) => fetcher<Job>(`/jobs/${id}`, { 
-    method: 'PATCH', 
-    headers: { 'X-HTTP-Method-Override': 'PATCH' }, // Standardize for safety
-    body: JSON.stringify({ audio_url }) 
-  }),
 
   // Assignments
   assignReporter: (id: string) => fetcher<any>(`/jobs/${id}/assign-reporter`, { method: 'POST', body: JSON.stringify({}) }),

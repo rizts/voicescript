@@ -115,4 +115,24 @@ export class JobController {
       data: job
     });
   }
+
+  async uploadAudio(
+    request: FastifyRequest<{ Params: { id: string } }>,
+    reply: FastifyReply
+  ) {
+    const { id } = request.params;
+    const data = await request.file();
+    
+    if (!data) {
+      return reply.badRequest('No file uploaded');
+    }
+
+    const { job, filePath } = await this.jobService.uploadAudio(id, data);
+    
+    return reply.send({
+      success: true,
+      data: job,
+      filePath // Optional: return for confirmation
+    });
+  }
 }

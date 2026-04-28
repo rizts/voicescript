@@ -1,6 +1,12 @@
 import { PrismaClient } from '@prisma/client';
 import { JOB_STATUS, JobStatus, VALID_TRANSITIONS } from '../types/job';
 import { PaymentService } from './payment.service';
+import path from 'path';
+import fs from 'fs';
+import { pipeline } from 'stream';
+import { promisify } from 'util';
+
+const pump = promisify(pipeline);
 
 export class JobService {
   private paymentService: PaymentService;
@@ -124,5 +130,31 @@ export class JobService {
       where: { id },
       data
     });
+  }
+
+  /**
+   * Upload audio file and associate with job
+   */
+  async uploadAudio(id: string, fileData: any) {
+    const job = await this.prisma.job.findUnique({ where: { id } });
+    if (!job) throw new Error('JOB_NOT_FOUND');
+
+    const uploadsDir = path.join(process.cwd(), 'uploads');
+    if (!fs.existsSync(uploadsDir)) {
+      fs.mkdirSync(uploadsDir);
+    }
+
+    const fileName = `${id}${path.extname(fileData.filename)}`;
+    const filePath = path.join(uploadsDir, fileName);
+
+    await pump(fileData.file, fs.createWriteStream(filePath));
+
+    // Update job with local file path (or URL)
+    const updatedJob = await this.prisma.job.update({
+      where: { id },
+      data: { audio_url: filePath }
+    });
+
+    return { job: updatedJob, filePath };
   }
 }

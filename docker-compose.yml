@@ -31,6 +31,8 @@ services:
       PORT: ${API_PORT}
     ports:
       - "${API_PORT}:${API_PORT}"
+    volumes:
+      - vs_api_uploads:/app/apps/api/uploads
     depends_on:
       vs_db:
         condition: service_healthy
@@ -50,3 +52,4 @@ services:
 
 volumes:
   vs_postgres_data:
+  vs_api_uploads:

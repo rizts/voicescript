@@ -3,6 +3,7 @@ import cors from '@fastify/cors';
 import sensible from '@fastify/sensible';
 import dotenv from 'dotenv';
 import prismaPlugin from './plugins/prisma';
+import multipartPlugin from './plugins/multipart.plugin';
 import net from 'net';
 
 dotenv.config();
@@ -17,6 +18,7 @@ fastify.register(cors, {
 });
 fastify.register(sensible);
 fastify.register(prismaPlugin);
+fastify.register(multipartPlugin);
 
 // Register Routes
 import jobRoutes from './routes/job.routes';

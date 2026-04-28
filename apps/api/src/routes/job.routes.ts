@@ -90,4 +90,5 @@ export default async function jobRoutes(fastify: FastifyInstance) {
 
   fastify.post('/jobs/:id/transcribe', aiController.transcribe.bind(aiController));
   fastify.post('/jobs/:id/summarize', aiController.summarize.bind(aiController));
+  fastify.post('/jobs/:id/upload', jobController.uploadAudio.bind(jobController));
 }

@@ -76,12 +76,24 @@ export default function JobDetailPage() {
     }
   };
 
-  const handleUploadAudio = async () => {
+  const handleUploadAudio = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
     setActionLoading('upload');
     try {
-      // Simulation: generate a mock URL
-      const mockUrl = `https://storage.voicescript.ai/recordings/${id}.mp3`;
-      await api.uploadAudio(id, mockUrl);
+      const formData = new FormData();
+      formData.append('file', file);
+      
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3010/api'}/jobs/${id}/upload`, {
+        method: 'POST',
+        body: formData,
+      });
+
+      if (!response.ok) {
+        throw new Error('Upload failed');
+      }
+
       await fetchData();
       toast.success('Audio file uploaded successfully');
     } catch (error: any) {
@@ -142,14 +154,20 @@ export default function JobDetailPage() {
           {job.status === 'NEW' && (
             <div className="flex gap-2">
               {!job.audio_url && (
-                <button 
-                  onClick={handleUploadAudio}
-                  disabled={!!actionLoading}
-                  className="btn-secondary"
-                >
+                <label className={clsx(
+                  "btn-secondary cursor-pointer flex items-center gap-2",
+                  actionLoading === 'upload' && "opacity-50 pointer-events-none"
+                )}>
                   {actionLoading === 'upload' ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
                   Upload Audio
-                </button>
+                  <input 
+                    type="file" 
+                    className="hidden" 
+                    accept="audio/*" 
+                    onChange={handleUploadAudio}
+                    disabled={!!actionLoading}
+                  />
+                </label>
               )}
               <button 
                 onClick={() => handleAction('assign-reporter', api.assignReporter(job.id))}
