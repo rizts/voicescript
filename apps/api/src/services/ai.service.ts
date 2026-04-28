@@ -1,20 +1,25 @@
 import { PrismaClient } from '@prisma/client';
 import { JOB_STATUS } from '../types/job';
-import axios from 'axios';
-import FormData from 'form-data';
+import { GoogleGenerativeAI } from '@google/generative-ai';
+import { GoogleAIFileManager } from '@google/generative-ai/server';
 import fs from 'fs';
+import path from 'path';
 
 export class AIService {
-  private mockMode: boolean;
+  private genAI: GoogleGenerativeAI | null = null;
+  private fileManager: GoogleAIFileManager | null = null;
   private apiKey: string | undefined;
 
   constructor(private prisma: PrismaClient) {
-    this.mockMode = process.env.AI_MOCK_MODE === 'true';
-    this.apiKey = process.env.OPENAI_API_KEY;
+    this.apiKey = process.env.GEMINI_API_KEY;
+    if (this.apiKey) {
+      this.genAI = new GoogleGenerativeAI(this.apiKey);
+      this.fileManager = new GoogleAIFileManager(this.apiKey);
+    }
   }
 
   /**
-   * Transcribe a job using OpenAI Whisper or realistic fallback
+   * Transcribe a job using Google Gemini 1.5
    */
   async transcribeJob(jobId: string) {
     const job = await this.prisma.job.findUnique({
@@ -31,45 +36,51 @@ export class AIService {
 
     let transcript = '';
 
-    // If API Key exists and file exists locally, use real Whisper
-    if (this.apiKey && fs.existsSync(job.audio_url)) {
+    if (this.genAI && this.fileManager && fs.existsSync(job.audio_url)) {
       try {
-        const formData = new FormData();
-        formData.append('file', fs.createReadStream(job.audio_url));
-        formData.append('model', 'whisper-1');
-
-        const response = await axios.post('https://api.openai.com/v1/audio/transcriptions', formData, {
-          headers: {
-            ...formData.getHeaders(),
-            'Authorization': `Bearer ${this.apiKey}`,
-          },
+        // 1. Upload file to Gemini File API
+        const uploadResult = await this.fileManager.uploadFile(job.audio_url, {
+          mimeType: this.getMimeType(job.audio_url),
+          displayName: `Job_${jobId}`,
         });
 
-        transcript = response.data.text;
+        // 2. Wait for processing if needed (small files are usually instant)
+        // For Gemini, we can proceed to generateContent directly with the URI
+        
+        const model = this.genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
+        
+        const prompt = `
+          Transcribe the following court recording audio accurately. 
+          Follow these rules:
+          1. Use a professional verbatim court transcript format.
+          2. Identify speakers if possible (e.g., THE COURT, WITNESS, COUNSEL).
+          3. Include case details: ${job.case_name}.
+          4. Output only the transcript text.
+        `;
+
+        const result = await model.generateContent([
+          {
+            fileData: {
+              fileUri: uploadResult.file.uri,
+              mimeType: uploadResult.file.mimeType,
+            },
+          },
+          { text: prompt },
+        ]);
+
+        transcript = result.response.text();
+
+        // Optional: Delete the file from Gemini File API after processing
+        // await this.fileManager.deleteFile(uploadResult.file.name);
+
       } catch (error: any) {
-        console.error('OpenAI Whisper Error:', error.response?.data || error.message);
+        console.error('Gemini Transcription Error:', error.message);
         throw new Error('AI_TRANSCRIPTION_FAILED');
       }
     } else {
-      // High-quality realistic fallback if no API key or mock mode
-      await new Promise((resolve) => setTimeout(resolve, 3000)); // Simulating processing time
-      transcript = `TRANSCRIPT OF PROCEEDINGS
-CASE NAME: ${job.case_name}
-REFERENCE ID: ${job.id.substring(0, 8)}
-DATE: ${new Date().toLocaleDateString('en-US', { dateStyle: 'full' })}
-
-THE COURT: Please state your full name for the record.
-THE WITNESS: My name is Arthur Miller.
-THE COURT: Counsel, you may proceed with the examination.
-MR. SMITH: Thank you, Your Honor. Mr. Miller, were you present at the scene of the incident on the night of November 14th?
-THE WITNESS: I was. I was walking my dog near the east entrance.
-MR. SMITH: And what, if anything, did you observe at approximately 10:15 PM?
-THE WITNESS: I heard a loud crash coming from the direction of the warehouse. When I looked up, I saw two individuals fleeing the premises towards a black sedan parked across the street.
-MR. SMITH: Did you notice anything about their appearance?
-THE WITNESS: One was wearing a bright red reflective vest, and the other had a dark hoodie pulled low over their face.
-MR. SMITH: Thank you. No further questions at this time.
-
-[END OF TRANSCRIPTION]`;
+      // Realistic fallback if no API key
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+      transcript = this.getRealisticMockTranscript(job);
     }
 
     return this.prisma.job.update({
@@ -82,7 +93,7 @@ MR. SMITH: Thank you. No further questions at this time.
   }
 
   /**
-   * Summarize a transcript
+   * Summarize a transcript using Gemini
    */
   async summarizeTranscript(jobId: string) {
     const job = await this.prisma.job.findUnique({
@@ -96,34 +107,56 @@ MR. SMITH: Thank you. No further questions at this time.
 
     let summary = '';
 
-    if (this.apiKey) {
-        try {
-            const response = await axios.post('https://api.openai.com/v1/chat/completions', {
-                model: 'gpt-4',
-                messages: [
-                    { role: 'system', content: 'You are a professional court reporting assistant. Summarize the following court transcript concisely.' },
-                    { role: 'user', content: job.transcript }
-                ]
-            }, {
-                headers: {
-                    'Authorization': `Bearer ${this.apiKey}`,
-                }
-            });
-            summary = response.data.choices[0].message.content;
-        } catch (error: any) {
-            console.error('OpenAI Summary Error:', error.response?.data || error.message);
-            // fallback
-            summary = `The witness, Arthur Miller, observed two individuals fleeing the scene of a loud crash near a warehouse. One wore a red vest, another a dark hoodie. They fled in a black sedan.`;
-        }
+    if (this.genAI) {
+      try {
+        const model = this.genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
+        const prompt = `Summarize the following court transcript into a concise summary: \n\n${job.transcript}`;
+        const result = await model.generateContent(prompt);
+        summary = result.response.text();
+      } catch (error: any) {
+        console.error('Gemini Summary Error:', error.message);
+        summary = this.getMockSummary();
+      }
     } else {
-      // simulate delay
       await new Promise((resolve) => setTimeout(resolve, 1500));
-      summary = `The witness, Arthur Miller, observed two individuals fleeing the scene of a loud crash near a warehouse. One wore a red vest, another a dark hoodie. They fled in a black sedan.`;
+      summary = this.getMockSummary();
     }
 
     return this.prisma.job.update({
       where: { id: jobId },
       data: { summary },
     });
+  }
+
+  private getMimeType(filePath: string): string {
+    const ext = path.extname(filePath).toLowerCase();
+    switch (ext) {
+      case '.mp3': return 'audio/mpeg';
+      case '.wav': return 'audio/wav';
+      case '.m4a': return 'audio/mp4';
+      case '.ogg': return 'audio/ogg';
+      default: return 'audio/mpeg';
+    }
+  }
+
+  private getRealisticMockTranscript(job: any): string {
+    return `TRANSCRIPT OF PROCEEDINGS (SIMULATED BY GEMINI FALLBACK)
+CASE NAME: ${job.case_name}
+REFERENCE ID: ${job.id.substring(0, 8)}
+DATE: ${new Date().toLocaleDateString('en-US', { dateStyle: 'full' })}
+
+THE COURT: All rise. The court is now in session.
+THE WITNESS: (Sworn in) I do.
+THE COURT: You may be seated. Counsel?
+MR. DOE: Mr. Witness, can you explain what happened at the intersection?
+THE WITNESS: I saw the blue truck fail to stop at the red light. 
+MR. DOE: And then?
+THE WITNESS: It collided with the cyclist who was already mid-way through the crossing.
+
+[END OF TRANSCRIPTION]`;
+  }
+
+  private getMockSummary(): string {
+    return 'The witness testified that the blue truck ran a red light and collided with a cyclist at the intersection.';
   }
 }
