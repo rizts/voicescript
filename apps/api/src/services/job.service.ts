@@ -115,4 +115,14 @@ export class JobService {
 
     return updatedJob;
   }
+
+  /**
+   * Update job metadata
+   */
+  async updateJob(id: string, data: any) {
+    return this.prisma.job.update({
+      where: { id },
+      data
+    });
+  }
 }

@@ -14,6 +14,7 @@ import {
   CheckCircle2,
   AlertCircle,
   Loader2,
+  Upload,
   ChevronRight,
   Cpu,
   RefreshCw,
@@ -23,6 +24,7 @@ import {
 import { api, Job, Editor } from '@/lib/api';
 import { clsx } from 'clsx';
 import { format } from 'date-fns';
+import { toast } from 'sonner';
 
 export default function JobDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -66,8 +68,24 @@ export default function JobDetailPage() {
     try {
       await promise;
       await fetchData();
+      toast.success('Action successful');
     } catch (error: any) {
-      alert(error.message || 'Action failed');
+      toast.error(error.message || 'Action failed');
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
+  const handleUploadAudio = async () => {
+    setActionLoading('upload');
+    try {
+      // Simulation: generate a mock URL
+      const mockUrl = `https://storage.voicescript.ai/recordings/${id}.mp3`;
+      await api.uploadAudio(id, mockUrl);
+      await fetchData();
+      toast.success('Audio file uploaded successfully');
+    } catch (error: any) {
+      toast.error(error.message || 'Upload failed');
     } finally {
       setActionLoading(null);
     }
@@ -122,14 +140,26 @@ export default function JobDetailPage() {
 
         <div className="flex items-center gap-2">
           {job.status === 'NEW' && (
-            <button 
-              onClick={() => handleAction('assign-reporter', api.assignReporter(job.id))}
-              disabled={!!actionLoading}
-              className="btn-primary"
-            >
-              {actionLoading === 'assign-reporter' ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserPlus className="w-4 h-4" />}
-              Assign Reporter
-            </button>
+            <div className="flex gap-2">
+              {!job.audio_url && (
+                <button 
+                  onClick={handleUploadAudio}
+                  disabled={!!actionLoading}
+                  className="btn-secondary"
+                >
+                  {actionLoading === 'upload' ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
+                  Upload Audio
+                </button>
+              )}
+              <button 
+                onClick={() => handleAction('assign-reporter', api.assignReporter(job.id))}
+                disabled={!!actionLoading}
+                className="btn-primary"
+              >
+                {actionLoading === 'assign-reporter' ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserPlus className="w-4 h-4" />}
+                Assign Reporter
+              </button>
+            </div>
           )}
 
           {job.status === 'ASSIGNED' && (
@@ -227,6 +257,20 @@ export default function JobDetailPage() {
                   <div className="space-y-1">
                     <p className="text-xs font-bold text-gray-400 uppercase">Last Updated</p>
                     <p className="font-medium text-gray-500">{format(new Date(job.updated_at), 'PPP')}</p>
+                  </div>
+                  <div className="space-y-1">
+                    <p className="text-xs font-bold text-gray-400 uppercase">Audio Recording</p>
+                    <div className="flex items-center gap-2">
+                       {job.audio_url ? (
+                         <span className="text-green-600 flex items-center gap-1 font-bold text-sm">
+                           <CheckCircle2 className="w-4 h-4" /> Uploaded
+                         </span>
+                       ) : (
+                         <span className="text-red-500 flex items-center gap-1 font-bold text-sm">
+                           <AlertCircle className="w-4 h-4" /> Not Available
+                         </span>
+                       )}
+                    </div>
                   </div>
                 </div>
               </div>

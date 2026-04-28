@@ -9,6 +9,7 @@ export interface Job {
   status: string;
   transcript?: string;
   summary?: string;
+  audio_url?: string;
   created_at: string;
   updated_at: string;
   assignments?: JobAssignment[];
@@ -71,17 +72,22 @@ export const api = {
   getJob: (id: string) => fetcher<Job>(`/jobs/${id}`),
   createJob: (data: Partial<Job>) => fetcher<Job>('/jobs', { method: 'POST', body: JSON.stringify(data) }),
   updateJobStatus: (id: string, status: string) => fetcher<Job>(`/jobs/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status }) }),
+  uploadAudio: (id: string, audio_url: string) => fetcher<Job>(`/jobs/${id}`, { 
+    method: 'PATCH', 
+    headers: { 'X-HTTP-Method-Override': 'PATCH' }, // Standardize for safety
+    body: JSON.stringify({ audio_url }) 
+  }),
 
   // Assignments
-  assignReporter: (id: string) => fetcher<any>(`/jobs/${id}/assign-reporter`, { method: 'POST' }),
+  assignReporter: (id: string) => fetcher<any>(`/jobs/${id}/assign-reporter`, { method: 'POST', body: JSON.stringify({}) }),
   assignEditor: (id: string, editor_id: string) => fetcher<any>(`/jobs/${id}/assign-editor`, { method: 'POST', body: JSON.stringify({ editor_id }) }),
 
   // Payment
   getPayment: (id: string) => fetcher<any>(`/jobs/${id}/payment`),
 
   // AI
-  transcribe: (id: string) => fetcher<Job>(`/jobs/${id}/transcribe`, { method: 'POST' }),
-  summarize: (id: string) => fetcher<Job>(`/jobs/${id}/summarize`, { method: 'POST' }),
+  transcribe: (id: string) => fetcher<Job>(`/jobs/${id}/transcribe`, { method: 'POST', body: JSON.stringify({}) }),
+  summarize: (id: string) => fetcher<Job>(`/jobs/${id}/summarize`, { method: 'POST', body: JSON.stringify({}) }),
 
   // Entities
   getReporters: () => fetcher<Reporter[]>('/reporters'),

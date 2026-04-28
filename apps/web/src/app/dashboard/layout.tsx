@@ -18,7 +18,6 @@ const navItems = [
   { name: 'Jobs', href: '/dashboard/jobs', icon: Briefcase },
   { name: 'Reporters', href: '/dashboard/reporters', icon: Mic2 },
   { name: 'Editors', href: '/dashboard/editors', icon: Users },
-  { name: 'Settings', href: '/dashboard/settings', icon: Settings },
 ];
 
 export default function DashboardLayout({

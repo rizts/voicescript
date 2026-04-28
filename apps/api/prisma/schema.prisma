@@ -19,6 +19,7 @@ model Job {
   status           String       @default("NEW") // NEW, ASSIGNED, TRANSCRIBED, REVIEWED, COMPLETED
   transcript       String?
   summary          String?
+  audio_url        String?
   created_at       DateTime     @default(now())
   updated_at       DateTime     @updatedAt
   assignments      JobAssignment[]

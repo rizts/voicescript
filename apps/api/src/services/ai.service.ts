@@ -20,6 +20,9 @@ export class AIService {
     if (job.status !== JOB_STATUS.ASSIGNED) {
       throw new Error('INVALID_JOB_STATUS_FOR_TRANCRIPTION');
     }
+    if (!job.audio_url) {
+      throw new Error('NO_AUDIO_FILE');
+    }
 
     let transcript = '';
 

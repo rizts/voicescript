@@ -58,6 +58,9 @@ export default async function jobRoutes(fastify: FastifyInstance) {
     }
   }, jobController.updateStatus.bind(jobController));
 
+  // PATCH /api/jobs/:id (generic update)
+  fastify.patch('/jobs/:id', jobController.updateJob.bind(jobController));
+
   // Assignment Routes
   const assignmentService = new AssignmentService(fastify.prisma);
   const assignmentController = new AssignmentController(assignmentService);

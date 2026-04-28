@@ -25,6 +25,12 @@ export class AIController {
           error: { code: 'INVALID_JOB_STATUS', message: 'Job must be in ASSIGNED status to transcribe' }
         });
       }
+      if (error.message === 'NO_AUDIO_FILE') {
+        return reply.status(422).send({
+          success: false,
+          error: { code: 'NO_AUDIO_FILE', message: 'Audio source file is not available. Please upload the recording first.' }
+        });
+      }
       throw error;
     }
   }

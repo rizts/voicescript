@@ -100,4 +100,19 @@ export class JobController {
       throw error;
     }
   }
+
+  async updateJob(
+    request: FastifyRequest<{
+      Params: { id: string };
+      Body: Partial<any>;
+    }>,
+    reply: FastifyReply
+  ) {
+    const { id } = request.params;
+    const job = await this.jobService.updateJob(id, request.body);
+    return reply.send({
+      success: true,
+      data: job
+    });
+  }
 }
