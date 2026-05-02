@@ -8,13 +8,13 @@ VoiceScript is a full-stack monorepo application for managing court reporting wo
 - **Frontend**: Next.js 14 (App Router, Tailwind CSS, Lucide React)
 - **Database**: PostgreSQL (Prisma ORM)
 - **Deployment**: Docker & Docker Compose
-- **AI Integration**: Mock AI processing (ready for Whisper/LLM integration)
+- **AI Integration**: Groq SDK (Whisper-large-v3 for transcription, Llama-3.3-70b for summarization)
 
 ## Features
 
 - **Smart Assignment**: Automatically matches reporters to jobs based on location (Physical/Remote) and availability.
 - **Workflow State Machine**: Robust and secure job status transitions (NEW → ASSIGNED → TRANSCRIBED → REVIEWED → COMPLETED).
-- **AI Transcription**: Mock processing that generates realistic court transcripts and summaries.
+- **AI Transcription**: Groq-powered processing that generates realistic court transcripts and summaries (supports both live Groq and Mock modes).
 - **Payment Engine**: Automatic payout calculation for reporters and editors upon job completion.
 - **Modern Dashboard**: Premium UI with glassmorphism effects, responsive layouts, and real-time status tracking.
 

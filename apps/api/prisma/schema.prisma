@@ -10,6 +10,25 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  name      String
+  role      UserRole @default(REPORTER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  reporter  Reporter?
+  editor    Editor?
+}
+
+enum UserRole {
+  ADMIN
+  REPORTER
+  EDITOR
+}
+
 model Job {
   id               String       @id @default(uuid())
   case_name        String
@@ -27,18 +46,24 @@ model Job {
 
 model Reporter {
   id              String          @id @default(uuid())
+  user_id         String?         @unique
   name            String
   city            String
   is_available    Boolean         @default(true)
   rate_per_minute Float           @default(2000)
   assignments     JobAssignment[]
+
+  user            User?           @relation(fields: [user_id], references: [id])
 }
 
 model Editor {
   id          String          @id @default(uuid())
+  user_id     String?         @unique
   name        String
   fee_per_job Float           @default(50000)
   assignments JobAssignment[]
+
+  user        User?           @relation(fields: [user_id], references: [id])
 }
 
 model JobAssignment {

@@ -79,6 +79,42 @@ export class AssignmentService {
   }
 
   /**
+   * Assign a specific reporter to a job
+   */
+  async assignReporterById(jobId: string, reporterId: string) {
+    const job = await this.prisma.job.findUnique({
+      where: { id: jobId },
+      include: { assignments: true }
+    });
+
+    if (!job) throw new Error('JOB_NOT_FOUND');
+    if (job.status !== JOB_STATUS.NEW) throw new Error('INVALID_JOB_STATUS_FOR_ASSIGNMENT');
+    if (job.assignments.length > 0) throw new Error('JOB_ALREADY_ASSIGNED');
+
+    const reporter = await this.prisma.reporter.findUnique({
+      where: { id: reporterId }
+    });
+
+    if (!reporter) throw new Error('REPORTER_NOT_FOUND');
+
+    const assignmentNote = job.city === reporter.city ? 'same_city_manual' : 'manual_assignment';
+
+    return this.prisma.$transaction([
+      this.prisma.jobAssignment.create({
+        data: {
+          job_id: jobId,
+          reporter_id: reporterId,
+          assignment_note: assignmentNote
+        }
+      }),
+      this.prisma.job.update({
+        where: { id: jobId },
+        data: { status: JOB_STATUS.ASSIGNED }
+      })
+    ]);
+  }
+
+  /**
    * Assign editor to job
    */
   async assignEditor(jobId: string, editorId: string) {

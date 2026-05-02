@@ -5,6 +5,7 @@ COPY package*.json ./
 COPY apps/api/package*.json ./apps/api/
 RUN npm install
 COPY . .
+RUN npx prisma generate --schema=apps/api/prisma/schema.prisma
 RUN npm run build -w api
 
 FROM node:20-slim AS runner

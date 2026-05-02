@@ -1,4 +1,3 @@
-version: '3.8'
 
 services:
   vs_db:
@@ -28,11 +27,13 @@ services:
     environment:
       DATABASE_URL: "postgresql://postgres:${POSTGRES_PASSWORD}@vs_db:5432/voicescript?schema=public"
       AI_MOCK_MODE: ${AI_MOCK_MODE}
+      GEMINI_API_KEY: ${GEMINI_API_KEY}
+      JWT_SECRET: ${JWT_SECRET}
       PORT: ${API_PORT}
     ports:
       - "${API_PORT}:${API_PORT}"
     volumes:
-      - vs_api_uploads:/app/apps/api/uploads
+      - ./apps/api/uploads:/app/apps/api/uploads
     depends_on:
       vs_db:
         condition: service_healthy
@@ -52,4 +53,3 @@ services:
 
 volumes:
   vs_postgres_data:
-  vs_api_uploads:

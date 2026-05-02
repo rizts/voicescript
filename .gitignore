@@ -1,6 +1,7 @@
 node_modules
 dist
 .env
+.env.local
 .next
 out
 build
@@ -10,3 +11,6 @@ build
 AGENTS.md
 PROMPT.md
 TECHSTACK.md
+uploads/
+.vercel
+*.log

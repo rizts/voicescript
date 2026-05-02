@@ -66,6 +66,17 @@ export default async function jobRoutes(fastify: FastifyInstance) {
   const assignmentController = new AssignmentController(assignmentService);
 
   fastify.post('/jobs/:id/assign-reporter', assignmentController.assignReporter.bind(assignmentController));
+  fastify.post('/jobs/:id/assign-reporter-manual', {
+    schema: {
+      body: {
+        type: 'object',
+        required: ['reporter_id'],
+        properties: {
+          reporter_id: { type: 'string' }
+        }
+      }
+    }
+  }, assignmentController.assignReporterById.bind(assignmentController));
   fastify.post('/jobs/:id/assign-editor', {
     schema: {
       body: {

@@ -134,27 +134,49 @@ export class JobService {
 
   /**
    * Upload audio file and associate with job
+   * Streams the multipart file directly to disk and saves the absolute path in DB
    */
   async uploadAudio(id: string, fileData: any) {
     const job = await this.prisma.job.findUnique({ where: { id } });
     if (!job) throw new Error('JOB_NOT_FOUND');
 
+    // Ensure uploads directory exists
     const uploadsDir = path.join(process.cwd(), 'uploads');
     if (!fs.existsSync(uploadsDir)) {
-      fs.mkdirSync(uploadsDir);
+      fs.mkdirSync(uploadsDir, { recursive: true });
     }
 
-    const fileName = `${id}${path.extname(fileData.filename)}`;
+    // Sanitize filename: use job ID + original extension
+    const originalExt = path.extname(fileData.filename || '.mp3') || '.mp3';
+    const fileName = `${id}${originalExt}`;
     const filePath = path.join(uploadsDir, fileName);
 
-    await pump(fileData.file, fs.createWriteStream(filePath));
+    // Remove old file if exists (re-upload scenario)
+    if (fs.existsSync(filePath)) {
+      fs.unlinkSync(filePath);
+    }
 
-    // Update job with local file path (or URL)
+    // Stream file to disk
+    const writeStream = fs.createWriteStream(filePath);
+    await pump(fileData.file, writeStream);
+
+    // Verify the file was actually written
+    if (!fs.existsSync(filePath)) {
+      throw new Error('FILE_WRITE_FAILED');
+    }
+
+    const stats = fs.statSync(filePath);
+    if (stats.size === 0) {
+      fs.unlinkSync(filePath);
+      throw new Error('EMPTY_FILE_UPLOADED');
+    }
+
+    // Save absolute path to DB so AI service can read it directly
     const updatedJob = await this.prisma.job.update({
       where: { id },
       data: { audio_url: filePath }
     });
 
-    return { job: updatedJob, filePath };
+    return { job: updatedJob, filePath, fileSize: stats.size };
   }
 }

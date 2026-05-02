@@ -122,17 +122,34 @@ export class JobController {
   ) {
     const { id } = request.params;
     const data = await request.file();
-    
+
     if (!data) {
       return reply.badRequest('No file uploaded');
     }
 
-    const { job, filePath } = await this.jobService.uploadAudio(id, data);
-    
-    return reply.send({
-      success: true,
-      data: job,
-      filePath // Optional: return for confirmation
-    });
+    try {
+      const { job, filePath, fileSize } = await this.jobService.uploadAudio(id, data);
+      return reply.send({
+        success: true,
+        data: {
+          ...job,
+          upload: {
+            path: filePath,
+            size_bytes: fileSize,
+          }
+        }
+      });
+    } catch (error: any) {
+      if (error.message === 'JOB_NOT_FOUND') {
+        return reply.notFound('Job not found');
+      }
+      if (error.message === 'EMPTY_FILE_UPLOADED') {
+        return reply.badRequest('Uploaded file is empty. Please upload a valid audio file.');
+      }
+      if (error.message === 'FILE_WRITE_FAILED') {
+        return reply.internalServerError('Failed to save the uploaded file. Please try again.');
+      }
+      throw error;
+    }
   }
 }

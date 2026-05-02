@@ -24,7 +24,11 @@ fastify.register(multipartPlugin);
 import jobRoutes from './routes/job.routes';
 import reporterRoutes from './routes/reporter.routes';
 import editorRoutes from './routes/editor.routes';
+import authRoutes from './routes/auth.routes';
+import userRoutes from './routes/user.routes';
 
+fastify.register(authRoutes, { prefix: '/api' });
+fastify.register(userRoutes, { prefix: '/api' });
 fastify.register(jobRoutes, { prefix: '/api' });
 fastify.register(reporterRoutes, { prefix: '/api' });
 fastify.register(editorRoutes, { prefix: '/api' });
@@ -61,11 +65,9 @@ fastify.setNotFoundHandler((request, reply) => {
   });
 });
 
-// Auth Middleware Placeholder
-fastify.decorate('requireAuth', async (request: any, reply: any) => {
-  // TODO: Implement actual auth
-  return;
-});
+// Auth Middleware
+import { requireAuth } from './middleware/auth.middleware';
+fastify.decorate('requireAuth', requireAuth);
 
 const isPortAvailable = (port: number): Promise<boolean> => {
   return new Promise((resolve) => {

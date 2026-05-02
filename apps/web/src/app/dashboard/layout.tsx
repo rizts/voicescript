@@ -12,6 +12,7 @@ import {
   LogOut
 } from 'lucide-react';
 import { clsx } from 'clsx';
+import { useAuth } from '@/components/auth/AuthProvider';
 
 const navItems = [
   { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
@@ -26,6 +27,14 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const { user, logout } = useAuth();
+
+  const filteredNavItems = navItems.filter(item => {
+    if (item.name === 'Reporters' || item.name === 'Editors') {
+      return user?.role === 'ADMIN';
+    }
+    return true;
+  });
 
   return (
     <div className="flex min-h-screen">
@@ -39,7 +48,7 @@ export default function DashboardLayout({
         </div>
 
         <nav className="flex-1 px-4 py-4 space-y-1">
-          {navItems.map((item) => {
+          {filteredNavItems.map((item) => {
             const isActive = pathname === item.href || (item.href !== '/dashboard' && pathname?.startsWith(item.href));
             return (
               <Link
@@ -61,7 +70,10 @@ export default function DashboardLayout({
         </nav>
 
         <div className="p-4 border-t border-gray-100 dark:border-gray-700/50">
-          <button className="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-500 hover:bg-red-50 dark:hover:bg-red-900/10 hover:text-red-600 w-full transition-colors">
+          <button 
+            onClick={logout}
+            className="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-500 hover:bg-red-50 dark:hover:bg-red-900/10 hover:text-red-600 w-full transition-colors"
+          >
             <LogOut className="w-5 h-5" />
             <span className="font-medium">Logout</span>
           </button>
@@ -78,8 +90,12 @@ export default function DashboardLayout({
             <p className="text-gray-500 text-sm mt-1">Manage your court reporting workflows efficiently.</p>
           </div>
           <div className="flex items-center gap-4">
+            <div className="text-right hidden sm:block">
+              <p className="text-sm font-bold text-gray-900 dark:text-white">{user?.name}</p>
+              <p className="text-xs text-gray-500">{user?.role}</p>
+            </div>
             <div className="w-10 h-10 rounded-full bg-indigo-100 dark:bg-indigo-900/30 flex items-center justify-center text-indigo-600 dark:text-indigo-400 font-bold border-2 border-white dark:border-gray-800 shadow-sm">
-              R
+              {user?.name?.[0]}
             </div>
           </div>
         </header>

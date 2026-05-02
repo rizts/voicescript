@@ -42,11 +42,23 @@ export interface Editor {
   fee_per_job: number;
 }
 
+export interface User {
+  id: string;
+  email: string;
+  name: string;
+  role: 'ADMIN' | 'REPORTER' | 'EDITOR';
+  reporter?: Reporter;
+  editor?: Editor;
+}
+
 async function fetcher<T>(url: string, options?: RequestInit): Promise<T> {
+  const token = typeof window !== 'undefined' ? localStorage.getItem('voicescript_token') : null;
+  
   const response = await fetch(`${API_BASE_URL}${url}`, {
     ...options,
     headers: {
       'Content-Type': 'application/json',
+      ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
       ...options?.headers,
     },
   });
@@ -61,6 +73,11 @@ async function fetcher<T>(url: string, options?: RequestInit): Promise<T> {
 }
 
 export const api = {
+  // Auth
+  login: (data: any) => fetcher<{ token: string; user: User }>('/auth/login', { method: 'POST', body: JSON.stringify(data) }),
+  register: (data: any) => fetcher<{ token: string; user: User }>('/auth/register', { method: 'POST', body: JSON.stringify(data) }),
+  me: () => fetcher<User>('/auth/me'),
+
   // Jobs
   getJobs: (params?: { status?: string; page?: number; limit?: number }) => {
     const searchParams = new URLSearchParams();
@@ -75,6 +92,7 @@ export const api = {
 
   // Assignments
   assignReporter: (id: string) => fetcher<any>(`/jobs/${id}/assign-reporter`, { method: 'POST', body: JSON.stringify({}) }),
+  assignReporterManual: (id: string, reporter_id: string) => fetcher<any>(`/jobs/${id}/assign-reporter-manual`, { method: 'POST', body: JSON.stringify({ reporter_id }) }),
   assignEditor: (id: string, editor_id: string) => fetcher<any>(`/jobs/${id}/assign-editor`, { method: 'POST', body: JSON.stringify({ editor_id }) }),
 
   // Payment
@@ -87,4 +105,10 @@ export const api = {
   // Entities
   getReporters: () => fetcher<Reporter[]>('/reporters'),
   getEditors: () => fetcher<Editor[]>('/editors'),
+  
+  // Users (Admin only)
+  getUsers: () => fetcher<User[]>('/users'),
+  createUser: (data: any) => fetcher<User>('/users', { method: 'POST', body: JSON.stringify(data) }),
+  updateUser: (id: string, data: any) => fetcher<User>(`/users/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
+  deleteUser: (id: string) => fetcher<any>(`/users/${id}`, { method: 'DELETE' }),
 };

@@ -1,12 +1,32 @@
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient, UserRole } from '@prisma/client';
+import bcrypt from 'bcryptjs';
 
 const prisma = new PrismaClient();
 
 async function main() {
-  // --- 1. SEED REPORTERS ---
+  const hashedPassword = await bcrypt.hash('password123', 10);
+
+  // --- 1. SEED USERS ---
+  const users = [
+    { id: 'user-admin', email: 'admin@voicescript.com', password: hashedPassword, name: 'Super Admin', role: UserRole.ADMIN },
+    { id: 'user-rep-1', email: 'budi@voicescript.com', password: hashedPassword, name: 'Budi Santoso', role: UserRole.REPORTER },
+    { id: 'user-rep-2', email: 'siti@voicescript.com', password: hashedPassword, name: 'Siti Aminah', role: UserRole.REPORTER },
+    { id: 'user-ed-1', email: 'dewi@voicescript.com', password: hashedPassword, name: 'Dewi Lestari', role: UserRole.EDITOR },
+  ];
+
+  console.log('Seeding users...');
+  for (const u of users) {
+    await prisma.user.upsert({
+      where: { email: u.email },
+      update: u,
+      create: u,
+    });
+  }
+
+  // --- 2. SEED REPORTERS ---
   const reporters = [
-    { id: 'rep-1', name: 'Budi Santoso', city: 'Jakarta', rate_per_minute: 2000, is_available: true },
-    { id: 'rep-2', name: 'Siti Aminah', city: 'Surabaya', rate_per_minute: 2500, is_available: true },
+    { id: 'rep-1', name: 'Budi Santoso', city: 'Jakarta', rate_per_minute: 2000, is_available: true, user_id: 'user-rep-1' },
+    { id: 'rep-2', name: 'Siti Aminah', city: 'Surabaya', rate_per_minute: 2500, is_available: true, user_id: 'user-rep-2' },
     { id: 'rep-3', name: 'Andi Wijaya', city: 'Bandung', rate_per_minute: 1800, is_available: false },
     { id: 'rep-4', name: 'Dewi Sartika', city: 'Jakarta', rate_per_minute: 2200, is_available: true },
     { id: 'rep-5', name: 'Eko Prasetyo', city: 'Medan', rate_per_minute: 1500, is_available: true },
@@ -21,9 +41,9 @@ async function main() {
     });
   }
 
-  // --- 2. SEED EDITORS ---
+  // --- 3. SEED EDITORS ---
   const editors = [
-    { id: 'ed-1', name: 'Dewi Lestari', fee_per_job: 50000 },
+    { id: 'ed-1', name: 'Dewi Lestari', fee_per_job: 50000, user_id: 'user-ed-1' },
     { id: 'ed-2', name: 'Bambang Pamungkas', fee_per_job: 60000 },
     { id: 'ed-3', name: 'Sari Indah', fee_per_job: 45000 },
   ];
@@ -37,7 +57,7 @@ async function main() {
     });
   }
 
-  // --- 3. SEED SAMPLE JOBS ---
+  // --- 4. SEED SAMPLE JOBS ---
   const jobs = [
     {
       id: 'job-1',

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { 
   ArrowLeft, 
@@ -21,7 +21,7 @@ import {
   Mic2,
   Users
 } from 'lucide-react';
-import { api, Job, Editor } from '@/lib/api';
+import { api, Job, Editor, Reporter } from '@/lib/api';
 import { clsx } from 'clsx';
 import { format } from 'date-fns';
 import { toast } from 'sonner';
@@ -31,18 +31,22 @@ export default function JobDetailPage() {
   const router = useRouter();
   const [job, setJob] = useState<Job | null>(null);
   const [editors, setEditors] = useState<Editor[]>([]);
+  const [reporters, setReporters] = useState<Reporter[]>([]);
   const [payment, setPayment] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<'details' | 'transcript' | 'payment'>('details');
 
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     try {
       const jobData = await api.getJob(id);
       setJob(jobData);
       
       const editorList = await api.getEditors();
       setEditors(editorList);
+
+      const reporterList = await api.getReporters();
+      setReporters(reporterList);
 
       if (jobData.assignments?.[0]) {
         try {
@@ -57,11 +61,11 @@ export default function JobDetailPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [id]);
 
   useEffect(() => {
     fetchData();
-  }, [id]);
+  }, [fetchData]);
 
   const handleAction = async (name: string, promise: Promise<any>) => {
     setActionLoading(name);
@@ -169,13 +173,26 @@ export default function JobDetailPage() {
                   />
                 </label>
               )}
+              <div className="flex items-center gap-2 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl px-3 py-1">
+                <select 
+                  onChange={(e) => handleAction('assign-reporter-manual', api.assignReporterManual(job.id, e.target.value))}
+                  className="bg-transparent border-none outline-none text-sm font-medium pr-8"
+                  defaultValue=""
+                  disabled={!!actionLoading}
+                >
+                  <option value="" disabled>Manual Selection...</option>
+                  {reporters.filter(r => r.is_available).map(r => (
+                    <option key={r.id} value={r.id}>{r.name} ({r.city})</option>
+                  ))}
+                </select>
+              </div>
               <button 
                 onClick={() => handleAction('assign-reporter', api.assignReporter(job.id))}
                 disabled={!!actionLoading}
                 className="btn-primary"
               >
                 {actionLoading === 'assign-reporter' ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserPlus className="w-4 h-4" />}
-                Assign Reporter
+                Auto Assign
               </button>
             </div>
           )}
